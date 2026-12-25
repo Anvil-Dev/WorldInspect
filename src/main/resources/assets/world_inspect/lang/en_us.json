@@ -1,0 +1,22 @@
+{
+  "world_inspect.rolling_gate.rule.command_info": "/info Command",
+  "world_inspect.rolling_gate.rule.command_info.desc": "Enables /info block and /info entity inspection commands",
+  "world_inspect.rolling_gate.rule.command_spawn": "/spawn Command",
+  "world_inspect.rolling_gate.rule.command_spawn.desc": "Enables /spawn mobcaps, list, entities, tracking, rates, and test",
+  "world_inspect.rolling_gate.rule.command_perimeter_info": "/perimeterinfo Command",
+  "world_inspect.rolling_gate.rule.command_perimeter_info.desc": "Enables 128m radius spawnable-spot scanner",
+  "world_inspect.rolling_gate.rule.command_distance": "/distance Command",
+  "world_inspect.rolling_gate.rule.command_distance.desc": "Enables spherical, cylindrical, and Manhattan distance calculator",
+  "world_inspect.rolling_gate.rule.command_draw": "/draw Command",
+  "world_inspect.rolling_gate.rule.command_draw.desc": "Enables geometric shape builder (/draw sphere|ball|cylinder|diamond|pyramid|cuboid)",
+  "world_inspect.rolling_gate.rule.command_raycast": "/raycast Command",
+  "world_inspect.rolling_gate.rule.command_raycast.desc": "Enables TIS-style block/entity raycast inspection",
+  "world_inspect.rolling_gate.rule.command_raid": "/raid Command",
+  "world_inspect.rolling_gate.rule.command_raid.desc": "Enables active raid listing and live tracking",
+  "world_inspect.rolling_gate.rule.command_manipulate": "/manipulate Command",
+  "world_inspect.rolling_gate.rule.command_manipulate.desc": "Enables server-side block/light/chunk/entity update triggers",
+  "world_inspect.rolling_gate.rule.command_track": "/track Command",
+  "world_inspect.rolling_gate.rule.command_track.desc": "Enables MobAI goal and navigation path inspection",
+  "world_inspect.rolling_gate.rule.carpets": "Carpets Block Inspector",
+  "world_inspect.rolling_gate.rule.carpets.desc": "Right-clicking a block with a wool carpet prints /info block summary"
+}

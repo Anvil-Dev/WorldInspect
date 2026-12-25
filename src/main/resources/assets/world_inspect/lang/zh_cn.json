@@ -1,0 +1,22 @@
+{
+  "world_inspect.rolling_gate.rule.command_info": "/info 命令",
+  "world_inspect.rolling_gate.rule.command_info.desc": "启用 /info block 与 /info entity 方块/实体信息查询",
+  "world_inspect.rolling_gate.rule.command_spawn": "/spawn 命令",
+  "world_inspect.rolling_gate.rule.command_spawn.desc": "启用 /spawn mobcaps、list、entities、tracking、rates 与 test",
+  "world_inspect.rolling_gate.rule.command_perimeter_info": "/perimeterinfo 命令",
+  "world_inspect.rolling_gate.rule.command_perimeter_info.desc": "启用 128 格半径刷怪点扫描",
+  "world_inspect.rolling_gate.rule.command_distance": "/distance 命令",
+  "world_inspect.rolling_gate.rule.command_distance.desc": "启用球面/柱面/曼哈顿距离测量器",
+  "world_inspect.rolling_gate.rule.command_draw": "/draw 命令",
+  "world_inspect.rolling_gate.rule.command_draw.desc": "启用几何体建造命令（sphere/ball/cylinder/diamond/pyramid/cuboid）",
+  "world_inspect.rolling_gate.rule.command_raycast": "/raycast 命令",
+  "world_inspect.rolling_gate.rule.command_raycast.desc": "启用 TIS 风格视线方块/实体射线检测",
+  "world_inspect.rolling_gate.rule.command_raid": "/raid 命令",
+  "world_inspect.rolling_gate.rule.command_raid.desc": "启用袭击状态查询与实时追踪",
+  "world_inspect.rolling_gate.rule.command_manipulate": "/manipulate 命令",
+  "world_inspect.rolling_gate.rule.command_manipulate.desc": "启用服务端方块/光照/区块/实体更新触发",
+  "world_inspect.rolling_gate.rule.command_track": "/track 命令",
+  "world_inspect.rolling_gate.rule.command_track.desc": "启用生物 AI 目标与寻路路径检查",
+  "world_inspect.rolling_gate.rule.carpets": "地毯方块查询",
+  "world_inspect.rolling_gate.rule.carpets.desc": "手持地毯右键方块输出 /info block 摘要"
+}
