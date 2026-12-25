@@ -1,8 +1,8 @@
 package dev.anvilcraft.rg.worldinspect.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import dev.anvilcraft.rg.worldinspect.WorldInspectServerRules;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -54,8 +54,8 @@ public final class SpawnCommand {
                     .executes(ctx -> printSpawnList(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "pos")))))
             .then(Commands.literal("entities")
                 .executes(ctx -> printEntities(ctx.getSource(), null))
-                .then(Commands.argument("category", StringArgumentType.word())
-                    .executes(ctx -> printEntities(ctx.getSource(), StringArgumentType.getString(ctx, "category")))))
+                .then(Commands.argument("category", StringArgument.word())
+                    .executes(ctx -> printEntities(ctx.getSource(), StringArgument.getString(ctx, "category")))))
             .then(Commands.literal("tracking")
                 .executes(ctx -> printRates(ctx.getSource()))
                 .then(Commands.literal("start").executes(ctx -> startTracking(ctx.getSource())))
@@ -65,8 +65,8 @@ public final class SpawnCommand {
                 .executes(ctx -> printRates(ctx.getSource())))
             .then(Commands.literal("test")
                 .executes(ctx -> startTest(ctx.getSource(), 7200))
-                .then(Commands.argument("ticks", IntegerArgumentType.integer(20, 72000))
-                    .executes(ctx -> startTest(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "ticks"))))));
+                .then(Commands.argument("ticks", IntegerArgument.integer(20, 72000))
+                    .executes(ctx -> startTest(ctx.getSource(), IntegerArgument.getInteger(ctx, "ticks"))))));
     }
 
     public static void onEntityJoinLevel(@NotNull EntityJoinLevelEvent event) {

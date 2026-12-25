@@ -1,7 +1,7 @@
 package dev.anvilcraft.rg.worldinspect.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
+import net.minecraft.commands.arguments.DoubleArgument;
 import dev.anvilcraft.rg.worldinspect.WorldInspectServerRules;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -29,10 +29,10 @@ public final class RaycastCommand {
         dispatcher.register(Commands.literal("raycast")
             .requires(PermissionHelper.require(() -> WorldInspectServerRules.commandRaycast))
             .then(Commands.literal("block")
-                .then(Commands.argument("length", DoubleArgumentType.doubleArg(1.0, 256.0))
+                .then(Commands.argument("length", DoubleArgument.doubleArg(1.0, 256.0))
                     .executes(ctx -> {
                         ServerPlayer player = ctx.getSource().getPlayerOrException();
-                        double len = DoubleArgumentType.getDouble(ctx, "length");
+                        double len = DoubleArgument.getDouble(ctx, "length");
                         Vec3 eye = player.getEyePosition();
                         Vec3 end = eye.add(player.getLookAngle().scale(len));
                         BlockHitResult hit = ctx.getSource().getLevel().clip(new ClipContext(
@@ -52,10 +52,10 @@ public final class RaycastCommand {
                         return 1;
                     })))
             .then(Commands.literal("entity")
-                .then(Commands.argument("length", DoubleArgumentType.doubleArg(1.0, 256.0))
+                .then(Commands.argument("length", DoubleArgument.doubleArg(1.0, 256.0))
                     .executes(ctx -> {
                         ServerPlayer player = ctx.getSource().getPlayerOrException();
-                        double len = DoubleArgumentType.getDouble(ctx, "length");
+                        double len = DoubleArgument.getDouble(ctx, "length");
                         Vec3 eye = player.getEyePosition();
                         Vec3 look = player.getLookAngle().scale(len);
                         Vec3 end = eye.add(look);

@@ -1,7 +1,7 @@
 package dev.anvilcraft.rg.worldinspect.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import dev.anvilcraft.rg.worldinspect.WorldInspectServerRules;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
@@ -29,11 +29,11 @@ public final class DrawCommand {
         for (String shape : new String[]{"sphere", "ball", "cylinder", "diamond", "pyramid", "cuboid"}) {
             root.then(Commands.literal(shape)
                 .then(Commands.argument("center", BlockPosArgument.blockPos())
-                    .then(Commands.argument("radius", IntegerArgumentType.integer(1, 64))
+                    .then(Commands.argument("radius", IntegerArgument.integer(1, 64))
                         .then(Commands.argument("block", BlockStateArgument.block())
                             .executes(ctx -> {
                                 BlockPos center = BlockPosArgument.getLoadedBlockPos(ctx, "center");
-                                int r = IntegerArgumentType.getInteger(ctx, "radius");
+                                int r = IntegerArgument.getInteger(ctx, "radius");
                                 BlockState state = BlockStateArgument.getBlock(ctx, "block").getState();
                                 int placed = drawShape(ctx.getSource().getLevel(), shape, center, r, state);
                                 ctx.getSource().sendSuccess(() -> Component.literal(
