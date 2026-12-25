@@ -44,7 +44,7 @@ public final class SpawnCommand {
 
     public static void register(@NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("spawn")
-            .requires(src -> PermissionHelper.canUse(src, WorldInspectServerRules.commandSpawn))
+            .requires(PermissionHelper.require(() -> WorldInspectServerRules.commandSpawn))
             .then(Commands.literal("mobcaps")
                 .executes(ctx -> printMobcaps(ctx.getSource(), ctx.getSource().getLevel()))
                 .then(Commands.argument("dim", DimensionArgument.dimension())

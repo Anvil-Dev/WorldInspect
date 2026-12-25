@@ -26,7 +26,7 @@ public final class DistanceCommand {
 
     public static void register(@NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("distance")
-            .requires(src -> PermissionHelper.canUse(src, WorldInspectServerRules.commandDistance))
+            .requires(PermissionHelper.require(() -> WorldInspectServerRules.commandDistance))
             .then(Commands.literal("from")
                 .then(Commands.argument("from", Vec3Argument.vec3())
                     .executes(ctx -> {

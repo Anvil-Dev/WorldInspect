@@ -34,7 +34,7 @@ public final class InfoCommand {
 
     public static void register(@NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("info")
-            .requires(src -> PermissionHelper.canUse(src, WorldInspectServerRules.commandInfo))
+            .requires(PermissionHelper.require(() -> WorldInspectServerRules.commandInfo))
             .then(Commands.literal("block")
                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                     .executes(ctx -> {

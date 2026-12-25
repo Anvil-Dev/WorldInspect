@@ -26,7 +26,7 @@ public final class ManipulateCommand {
 
     public static void register(@NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("manipulate")
-            .requires(src -> PermissionHelper.canUse(src, WorldInspectServerRules.commandManipulate))
+            .requires(PermissionHelper.require(() -> WorldInspectServerRules.commandManipulate))
             .then(Commands.literal("block")
                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                     .executes(ctx -> {

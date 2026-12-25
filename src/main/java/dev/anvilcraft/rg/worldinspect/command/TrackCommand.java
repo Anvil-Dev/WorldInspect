@@ -24,7 +24,7 @@ public final class TrackCommand {
 
     public static void register(@NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("track")
-            .requires(src -> PermissionHelper.canUse(src, WorldInspectServerRules.commandTrack))
+            .requires(PermissionHelper.require(() -> WorldInspectServerRules.commandTrack))
             .then(Commands.argument("entity", EntityArgument.entity())
                 .executes(ctx -> {
                     Entity entity = EntityArgument.getEntity(ctx, "entity");

@@ -26,7 +26,7 @@ public final class RaidCommand {
 
     public static void register(@NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("raid")
-            .requires(src -> PermissionHelper.canUse(src, WorldInspectServerRules.commandRaid))
+            .requires(PermissionHelper.require(() -> WorldInspectServerRules.commandRaid))
             .then(Commands.literal("list")
                 .executes(ctx -> listNearbyRaid(ctx.getSource())))
             .then(Commands.literal("tracking")

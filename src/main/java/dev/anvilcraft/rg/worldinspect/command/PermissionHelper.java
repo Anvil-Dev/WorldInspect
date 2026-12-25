@@ -1,18 +1,17 @@
 package dev.anvilcraft.rg.worldinspect.command;
 
-import net.minecraft.commands.CommandPermissionLevels;
+import dev.anvilcraft.rg.api.RGValidator;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.permissions.PermissionProviderCheck;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.function.Supplier;
 
 public final class PermissionHelper {
     private PermissionHelper() {
     }
 
-    public static boolean canUse(@NotNull CommandSourceStack source, @NotNull String ruleValue) {
-        return switch (ruleValue) {
-            case "true" -> true;
-            case "ops" -> CommandPermissionLevels.LEVEL_GAMEMASTERS.check(source.permissions());
-            default -> false;
-        };
+    public static @NotNull PermissionProviderCheck<CommandSourceStack> require(@NotNull Supplier<String> ruleSupplier) {
+        return RGValidator.CommandRuleValidator.requirePermission(ruleSupplier);
     }
 }

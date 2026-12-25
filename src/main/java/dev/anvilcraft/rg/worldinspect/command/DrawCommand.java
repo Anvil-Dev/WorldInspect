@@ -24,7 +24,7 @@ public final class DrawCommand {
 
     public static void register(@NotNull CommandDispatcher<CommandSourceStack> dispatcher, @NotNull CommandBuildContext buildContext) {
         var root = Commands.literal("draw")
-            .requires(src -> PermissionHelper.canUse(src, WorldInspectServerRules.commandDraw));
+            .requires(PermissionHelper.require(() -> WorldInspectServerRules.commandDraw));
 
         for (String shape : new String[]{"sphere", "ball", "cylinder", "diamond", "pyramid", "cuboid"}) {
             root.then(Commands.literal(shape)

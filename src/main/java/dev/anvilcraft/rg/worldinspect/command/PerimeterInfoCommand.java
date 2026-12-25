@@ -25,7 +25,7 @@ public final class PerimeterInfoCommand {
 
     public static void register(@NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("perimeterinfo")
-            .requires(src -> PermissionHelper.canUse(src, WorldInspectServerRules.commandPerimeterInfo))
+            .requires(PermissionHelper.require(() -> WorldInspectServerRules.commandPerimeterInfo))
             .executes(ctx -> scan(ctx.getSource(), BlockPos.containing(ctx.getSource().getPosition())))
             .then(Commands.argument("pos", BlockPosArgument.blockPos())
                 .executes(ctx -> scan(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "pos")))));

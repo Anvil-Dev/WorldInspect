@@ -27,7 +27,7 @@ public final class RaycastCommand {
 
     public static void register(@NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("raycast")
-            .requires(src -> PermissionHelper.canUse(src, WorldInspectServerRules.commandRaycast))
+            .requires(PermissionHelper.require(() -> WorldInspectServerRules.commandRaycast))
             .then(Commands.literal("block")
                 .then(Commands.argument("length", DoubleArgumentType.doubleArg(1.0, 256.0))
                     .executes(ctx -> {
