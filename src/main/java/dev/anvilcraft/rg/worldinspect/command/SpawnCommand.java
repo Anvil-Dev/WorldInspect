@@ -1,14 +1,16 @@
 package dev.anvilcraft.rg.worldinspect.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.commands.arguments.IntegerArgument;
-import net.minecraft.commands.arguments.StringArgument;
 import dev.anvilcraft.rg.worldinspect.WorldInspectServerRules;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -17,8 +19,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.NaturalSpawner;
-import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -55,6 +57,16 @@ public final class SpawnCommand {
             .then(Commands.literal("entities")
                 .executes(ctx -> printEntities(ctx.getSource(), null))
                 .then(Commands.argument("category", StringArgument.word())
+                    .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> {
+                        String rem = builder.getRemainingLowerCase();
+                        for (MobCategory cat : MobCategory.values()) {
+                            String name = cat.getName();
+                            if (name.startsWith(rem)) {
+                                builder.suggest(name);
+                            }
+                        }
+                        return builder.buildFuture();
+                    }))
                     .executes(ctx -> printEntities(ctx.getSource(), StringArgument.getString(ctx, "category")))))
             .then(Commands.literal("tracking")
                 .executes(ctx -> printRates(ctx.getSource()))
@@ -70,7 +82,7 @@ public final class SpawnCommand {
     }
 
     public static void onEntityJoinLevel(@NotNull EntityJoinLevelEvent event) {
-        if (!tracking || event.getLevel().isClientSide()) return;
+        if (!tracking || event.getLevel().isClientSide() || event.loadedFromDisk()) return;
         Entity entity = event.getEntity();
         MobCategory cat = entity.getType().getCategory();
         spawnedByCategory.merge(cat, 1, Integer::sum);
@@ -87,6 +99,15 @@ public final class SpawnCommand {
                 testRequester = null;
             }
         }
+    }
+
+    public static void onServerStopped(@NotNull ServerStoppedEvent event) {
+        tracking = false;
+        trackingStartTick = 0L;
+        testTicksRemaining = 0;
+        testRequester = null;
+        spawnedByCategory.clear();
+        spawnedByType.clear();
     }
 
     private static int printMobcaps(CommandSourceStack src, ServerLevel level) {

@@ -7,6 +7,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LightLayer;
@@ -17,9 +18,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * {@code /perimeterinfo [pos]} — scans a 128-block radius around {@code pos} for hostile spawnable spots.
+ * {@code /perimeterinfo [pos]} — scans up to a 64-block radius around {@code pos} for hostile spawnable spots.
  */
 public final class PerimeterInfoCommand {
+    private static final int MAX_RADIUS = 64;
+
     private PerimeterInfoCommand() {
     }
 
@@ -33,7 +36,7 @@ public final class PerimeterInfoCommand {
 
     private static int scan(CommandSourceStack src, BlockPos center) {
         ServerLevel level = src.getLevel();
-        int radius = 128;
+        int radius = MAX_RADIUS;
         int radiusSq = radius * radius;
         int minY = level.getMinY();
         int maxY = level.getMaxY();
@@ -42,26 +45,32 @@ public final class PerimeterInfoCommand {
         int highestY = Integer.MIN_VALUE;
         List<BlockPos> samples = new ArrayList<>(10);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos abovePos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos belowPos = new BlockPos.MutableBlockPos();
+
+        int top = Math.min(maxY - 2, center.getY() + radius);
+        int bot = Math.max(minY + 1, center.getY() - radius);
 
         for (int dx = -radius; dx <= radius; dx++) {
+            int dxSq = dx * dx;
+            int x = center.getX() + dx;
             for (int dz = -radius; dz <= radius; dz++) {
-                if (dx * dx + dz * dz > radiusSq) continue;
-                int x = center.getX() + dx;
+                int horizSq = dxSq + dz * dz;
+                if (horizSq > radiusSq) continue;
                 int z = center.getZ() + dz;
-                if (!level.isLoaded(new BlockPos(x, center.getY(), z))) continue;
+                cursor.set(x, center.getY(), z);
+                if (!level.isLoaded(cursor)) continue;
 
-                int top = Math.min(maxY - 2, center.getY() + radius);
-                int bot = Math.max(minY + 1, center.getY() - radius);
                 for (int y = bot; y <= top; y++) {
                     int dy = y - center.getY();
-                    if (dx * dx + dy * dy + dz * dz > radiusSq) continue;
+                    if (horizSq + dy * dy > radiusSq) continue;
                     cursor.set(x, y, z);
                     BlockState feet = level.getBlockState(cursor);
                     if (!feet.isAir()) continue;
-                    BlockState head = level.getBlockState(cursor.above());
-                    if (!head.isAir()) continue;
-                    BlockState below = level.getBlockState(cursor.below());
-                    if (!below.isFaceSturdy(level, cursor.below(), net.minecraft.core.Direction.UP)) continue;
+                    abovePos.set(x, y + 1, z);
+                    if (!level.getBlockState(abovePos).isAir()) continue;
+                    belowPos.set(x, y - 1, z);
+                    if (!level.getBlockState(belowPos).isFaceSturdy(level, belowPos, Direction.UP)) continue;
                     if (level.getBrightness(LightLayer.BLOCK, cursor) > 0) continue;
 
                     spawnableCount++;
@@ -75,7 +84,7 @@ public final class PerimeterInfoCommand {
 
         final int total = spawnableCount;
         final int high = highestY;
-        src.sendSuccess(() -> Component.literal("=== Perimeter Info (r=128 around " + center.toShortString() + ") ===").withStyle(ChatFormatting.GOLD), false);
+        src.sendSuccess(() -> Component.literal("=== Perimeter Info (r=" + radius + " around " + center.toShortString() + ") ===").withStyle(ChatFormatting.GOLD), false);
         src.sendSuccess(() -> Component.literal("Spawnable spots: " + total + (total > 0 ? " | Highest Y: " + high : ""))
             .withStyle(total == 0 ? ChatFormatting.GREEN : ChatFormatting.RED), false);
         for (BlockPos s : samples) {

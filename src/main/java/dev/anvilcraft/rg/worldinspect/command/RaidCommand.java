@@ -7,18 +7,24 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.raid.Raid;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * {@code /raid list|tracking} — TIS active raid status and tracking.
+ * {@code /raid list|tracking} — TIS active raid status and per-player tracking.
  */
 public final class RaidCommand {
-    private static boolean tracking = false;
-    private static @Nullable CommandSourceStack trackerSource;
+    private static final Set<UUID> SUBSCRIBERS = ConcurrentHashMap.newKeySet();
     private static int tickCounter = 0;
 
     private RaidCommand() {
@@ -31,20 +37,44 @@ public final class RaidCommand {
                 .executes(ctx -> listNearbyRaid(ctx.getSource())))
             .then(Commands.literal("tracking")
                 .executes(ctx -> {
-                    tracking = !tracking;
-                    trackerSource = tracking ? ctx.getSource() : null;
-                    ctx.getSource().sendSuccess(() -> Component.literal("Raid tracking: " + (tracking ? "ON" : "OFF"))
-                        .withStyle(tracking ? ChatFormatting.GREEN : ChatFormatting.YELLOW), false);
+                    CommandSourceStack src = ctx.getSource();
+                    ServerPlayer player = src.getPlayer();
+                    if (player == null) {
+                        src.sendFailure(Component.literal("Only players can toggle raid tracking."));
+                        return 0;
+                    }
+                    UUID id = player.getUUID();
+                    boolean enabled = SUBSCRIBERS.add(id);
+                    if (!enabled) {
+                        SUBSCRIBERS.remove(id);
+                    }
+                    src.sendSuccess(() -> Component.literal("Raid tracking: " + (enabled ? "ON" : "OFF"))
+                        .withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.YELLOW), false);
                     return 1;
                 })));
     }
 
     public static void onServerTick(@NotNull ServerTickEvent.Post event) {
-        if (!tracking || trackerSource == null) return;
+        if (SUBSCRIBERS.isEmpty()) return;
         tickCounter++;
-        if (tickCounter % 100 == 0) {
-            listNearbyRaid(trackerSource);
+        if (tickCounter % 100 != 0) return;
+
+        MinecraftServer server = event.getServer();
+        for (UUID uuid : SUBSCRIBERS) {
+            ServerPlayer player = server.getPlayerList().getPlayer(uuid);
+            if (player != null) {
+                listNearbyRaid(player.createCommandSourceStack());
+            }
         }
+    }
+
+    public static void onPlayerLoggedOut(@NotNull PlayerEvent.PlayerLoggedOutEvent event) {
+        SUBSCRIBERS.remove(event.getEntity().getUUID());
+    }
+
+    public static void onServerStopped(@NotNull ServerStoppedEvent event) {
+        SUBSCRIBERS.clear();
+        tickCounter = 0;
     }
 
     private static int listNearbyRaid(CommandSourceStack src) {

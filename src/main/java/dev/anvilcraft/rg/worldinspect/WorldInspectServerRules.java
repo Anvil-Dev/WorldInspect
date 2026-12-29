@@ -4,7 +4,7 @@ import dev.anvilcraft.rg.api.RGEnvironment;
 import dev.anvilcraft.rg.api.Rule;
 import dev.anvilcraft.rg.api.server.RGServerRules;
 
-@RGServerRules(WorldInspect.MODID)
+@RGServerRules(value = WorldInspect.MODID, languages = {"zh_cn", "en_us"})
 public class WorldInspectServerRules {
     @Rule(env = RGEnvironment.SERVER, categories = {"command"}, onlyAllowed = true, allowed = {"true", "ops", "false"})
     public static String commandInfo = "true";
@@ -13,7 +13,7 @@ public class WorldInspectServerRules {
     public static String commandSpawn = "true";
 
     @Rule(env = RGEnvironment.SERVER, categories = {"command"}, onlyAllowed = true, allowed = {"true", "ops", "false"})
-    public static String commandPerimeterInfo = "true";
+    public static String commandPerimeterInfo = "ops";
 
     @Rule(env = RGEnvironment.SERVER, categories = {"command"}, onlyAllowed = true, allowed = {"true", "ops", "false"})
     public static String commandDistance = "true";

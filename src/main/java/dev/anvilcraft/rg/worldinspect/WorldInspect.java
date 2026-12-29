@@ -15,6 +15,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.InteractionHand;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -34,7 +35,10 @@ public class WorldInspect {
         NeoForge.EVENT_BUS.addListener(this::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(SpawnCommand::onEntityJoinLevel);
         NeoForge.EVENT_BUS.addListener(SpawnCommand::onServerTick);
+        NeoForge.EVENT_BUS.addListener(SpawnCommand::onServerStopped);
         NeoForge.EVENT_BUS.addListener(RaidCommand::onServerTick);
+        NeoForge.EVENT_BUS.addListener(RaidCommand::onPlayerLoggedOut);
+        NeoForge.EVENT_BUS.addListener(RaidCommand::onServerStopped);
     }
 
     private void onRegisterCommands(@NotNull RegisterCommandsEvent event) {
@@ -53,6 +57,7 @@ public class WorldInspect {
 
     private void onRightClickBlock(@NotNull PlayerInteractEvent.RightClickBlock event) {
         if (!WorldInspectServerRules.carpets) return;
+        if (event.getHand() != InteractionHand.MAIN_HAND) return;
         if (event.getLevel().isClientSide()) return;
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (!event.getItemStack().is(ItemTags.WOOL_CARPETS)) return;
