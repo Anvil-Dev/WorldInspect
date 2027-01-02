@@ -1,6 +1,7 @@
 package dev.anvilcraft.rg.worldinspect.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import dev.anvilcraft.rg.api.server.TranslationUtil;
 import dev.anvilcraft.rg.worldinspect.WorldInspectServerRules;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -24,6 +25,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * {@code /info block <pos>} and {@code /info entity <targets>}.
@@ -61,8 +63,8 @@ public final class InfoCommand {
         List<Component> lines = new ArrayList<>();
         BlockState state = level.getBlockState(pos);
         String blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-        lines.add(Component.literal("=== Block Info [" + pos.toShortString() + "] ===").withStyle(ChatFormatting.GOLD));
-        lines.add(Component.literal("Block: " + blockId).withStyle(ChatFormatting.AQUA));
+        lines.add(TranslationUtil.trans("world_inspect.command.info.block.header", pos.toShortString()).withStyle(ChatFormatting.GOLD));
+        lines.add(TranslationUtil.trans("world_inspect.command.info.block.id", blockId).withStyle(ChatFormatting.AQUA));
 
         if (!state.getProperties().isEmpty()) {
             StringBuilder props = new StringBuilder();
@@ -70,7 +72,7 @@ public final class InfoCommand {
                 if (!props.isEmpty()) props.append(", ");
                 props.append(prop.getName()).append('=').append(state.getValue(prop));
             }
-            lines.add(Component.literal("Properties: " + props).withStyle(ChatFormatting.GRAY));
+            lines.add(TranslationUtil.trans("world_inspect.command.info.block.properties", props.toString()).withStyle(ChatFormatting.GRAY));
         }
 
         int blockLight = level.getBrightness(LightLayer.BLOCK, pos);
@@ -80,16 +82,24 @@ public final class InfoCommand {
         float hardness = state.getDestroySpeed(level, pos);
         float blast = state.getBlock().getExplosionResistance();
 
-        lines.add(Component.literal(String.format("Light: block=%d, sky=%d | Redstone Power: %d", blockLight, skyLight, signal))
-            .withStyle(ChatFormatting.WHITE));
-        lines.add(Component.literal(String.format("Hardness: %.2f | Blast Resistance: %.2f | Biome: %s", hardness, blast, biome))
-            .withStyle(ChatFormatting.WHITE));
+        lines.add(TranslationUtil.trans(
+            "world_inspect.command.info.block.light_power",
+            String.valueOf(blockLight),
+            String.valueOf(skyLight),
+            String.valueOf(signal)
+        ).withStyle(ChatFormatting.WHITE));
+        lines.add(TranslationUtil.trans(
+            "world_inspect.command.info.block.stats",
+            String.format(Locale.ROOT, "%.2f", hardness),
+            String.format(Locale.ROOT, "%.2f", blast),
+            biome
+        ).withStyle(ChatFormatting.WHITE));
 
         BlockEntity be = level.getBlockEntity(pos);
         if (be != null) {
             String nbt = be.saveWithoutMetadata(level.registryAccess()).toString();
             if (nbt.length() > 300) nbt = nbt.substring(0, 300) + "...";
-            lines.add(Component.literal("BlockEntity NBT: " + nbt).withStyle(ChatFormatting.YELLOW));
+            lines.add(TranslationUtil.trans("world_inspect.command.info.block.nbt", nbt).withStyle(ChatFormatting.YELLOW));
         }
         return lines;
     }
@@ -99,22 +109,38 @@ public final class InfoCommand {
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
         Vec3 pos = entity.position();
         Vec3 vel = entity.getDeltaMovement();
-        lines.add(Component.literal("=== Entity Info: " + entity.getName().getString() + " ===").withStyle(ChatFormatting.GOLD));
-        lines.add(Component.literal("Type: " + id + " | UUID: " + entity.getUUID()).withStyle(ChatFormatting.AQUA));
-        lines.add(Component.literal(String.format("Pos: (%.2f, %.2f, %.2f) | Motion: (%.3f, %.3f, %.3f)",
-            pos.x, pos.y, pos.z, vel.x, vel.y, vel.z)).withStyle(ChatFormatting.WHITE));
-        lines.add(Component.literal(String.format("Yaw: %.1f, Pitch: %.1f | OnGround: %s | Age: %dt",
-            entity.getYRot(), entity.getXRot(), entity.onGround(), entity.tickCount)).withStyle(ChatFormatting.GRAY));
+        lines.add(TranslationUtil.trans("world_inspect.command.info.entity.header", entity.getName().getString()).withStyle(ChatFormatting.GOLD));
+        lines.add(TranslationUtil.trans("world_inspect.command.info.entity.type", id, entity.getUUID().toString()).withStyle(ChatFormatting.AQUA));
+        lines.add(TranslationUtil.trans(
+            "world_inspect.command.info.entity.pos_motion",
+            String.format(Locale.ROOT, "%.2f", pos.x),
+            String.format(Locale.ROOT, "%.2f", pos.y),
+            String.format(Locale.ROOT, "%.2f", pos.z),
+            String.format(Locale.ROOT, "%.3f", vel.x),
+            String.format(Locale.ROOT, "%.3f", vel.y),
+            String.format(Locale.ROOT, "%.3f", vel.z)
+        ).withStyle(ChatFormatting.WHITE));
+        lines.add(TranslationUtil.trans(
+            "world_inspect.command.info.entity.state",
+            String.format(Locale.ROOT, "%.1f", entity.getYRot()),
+            String.format(Locale.ROOT, "%.1f", entity.getXRot()),
+            String.valueOf(entity.onGround()),
+            String.valueOf(entity.tickCount)
+        ).withStyle(ChatFormatting.GRAY));
         if (entity instanceof LivingEntity living) {
-            lines.add(Component.literal(String.format("Health: %.1f / %.1f | Armor: %d",
-                living.getHealth(), living.getMaxHealth(), living.getArmorValue())).withStyle(ChatFormatting.GREEN));
+            lines.add(TranslationUtil.trans(
+                "world_inspect.command.info.entity.health",
+                String.format(Locale.ROOT, "%.1f", living.getHealth()),
+                String.format(Locale.ROOT, "%.1f", living.getMaxHealth()),
+                String.valueOf(living.getArmorValue())
+            ).withStyle(ChatFormatting.GREEN));
             if (!living.getActiveEffects().isEmpty()) {
                 StringBuilder eff = new StringBuilder();
                 for (MobEffectInstance inst : living.getActiveEffects()) {
                     if (!eff.isEmpty()) eff.append(", ");
                     eff.append(inst.getDescriptionId()).append(" (").append(inst.getDuration() / 20).append("s)");
                 }
-                lines.add(Component.literal("Effects: " + eff).withStyle(ChatFormatting.LIGHT_PURPLE));
+                lines.add(TranslationUtil.trans("world_inspect.command.info.entity.effects", eff.toString()).withStyle(ChatFormatting.LIGHT_PURPLE));
             }
         }
         return lines;

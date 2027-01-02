@@ -18,5 +18,67 @@
   "world_inspect.rolling_gate.rule.command_track": "/track 命令",
   "world_inspect.rolling_gate.rule.command_track.desc": "启用生物 AI 目标与寻路路径检查",
   "world_inspect.rolling_gate.rule.carpets": "地毯方块查询",
-  "world_inspect.rolling_gate.rule.carpets.desc": "手持地毯右键方块输出 /info block 摘要"
+  "world_inspect.rolling_gate.rule.carpets.desc": "手持地毯右键方块输出 /info block 摘要",
+
+  "world_inspect.command.distance.origin_set": "已将起点设为 (%s, %s, %s)",
+  "world_inspect.command.distance.header": "距离 (%s, %s, %s) -> (%s, %s, %s)：",
+  "world_inspect.command.distance.values": "  球面距离：%s | 柱面距离：%s | 曼哈顿距离：%s",
+  "world_inspect.command.distance.tp_target": "  [传送至目标]",
+
+  "world_inspect.command.draw.cap_exceeded": "图形方块总数超出上限（%s > %s），请减小半径。",
+  "world_inspect.command.draw.success": "已绘制 %s（r=%s），共放置 %s 个方块。",
+
+  "world_inspect.command.info.block.header": "=== 方块信息 [%s] ===",
+  "world_inspect.command.info.block.id": "方块：%s",
+  "world_inspect.command.info.block.properties": "状态属性：%s",
+  "world_inspect.command.info.block.light_power": "光照：方块=%s，天空=%s | 红石信号：%s",
+  "world_inspect.command.info.block.stats": "硬度：%s | 爆炸抗性：%s | 群系：%s",
+  "world_inspect.command.info.block.nbt": "方块实体 NBT：%s",
+  "world_inspect.command.info.entity.header": "=== 实体信息：%s ===",
+  "world_inspect.command.info.entity.type": "类型：%s | UUID：%s",
+  "world_inspect.command.info.entity.pos_motion": "位置：(%s, %s, %s) | 速度：(%s, %s, %s)",
+  "world_inspect.command.info.entity.state": "偏航角：%s，俯仰角：%s | 着地：%s | 存活刻：%st",
+  "world_inspect.command.info.entity.health": "生命值：%s / %s | 护甲：%s",
+  "world_inspect.command.info.entity.effects": "状态效果：%s",
+
+  "world_inspect.command.manipulate.block": "已触发 [%s] 的邻方块、光照与同步更新。",
+  "world_inspect.command.manipulate.chunk": "已安排区块 %s 的光照/区块更新。",
+  "world_inspect.command.manipulate.entity": "已标记 %s 个实体进行位置/速度同步。",
+
+  "world_inspect.command.perimeterinfo.header": "=== 周边刷怪点扫描（中心 %2$s 周围 r=%1$s）===",
+  "world_inspect.command.perimeterinfo.summary": "可刷怪位置数：%s",
+  "world_inspect.command.perimeterinfo.summary_with_y": "可刷怪位置数：%s | 最高 Y：%s",
+  "world_inspect.command.perimeterinfo.sample": "  示例位置：[%s]",
+
+  "world_inspect.command.raid.player_only": "只有玩家可以切换袭击追踪。",
+  "world_inspect.command.raid.tracking_on": "袭击追踪：开",
+  "world_inspect.command.raid.tracking_off": "袭击追踪：关",
+  "world_inspect.command.raid.none": "附近未发现正在进行的袭击。",
+  "world_inspect.command.raid.entry": "袭击 @ [%s] | 进行中=%s | 波次=%s/%s | 袭击者=%s | 不祥之兆=%s",
+
+  "world_inspect.command.raycast.miss_block": "射线未命中（%sm 内无方块）。",
+  "world_inspect.command.raycast.hit_block": "命中方块：%s 位置 [%s] 面=%s（距离=%s）",
+  "world_inspect.command.raycast.miss_entity": "射线未命中（%sm 内无实体）。",
+  "world_inspect.command.raycast.hit_entity": "命中实体：%s（%s）位置 (%s, %s, %s) 距离=%s",
+
+  "world_inspect.command.spawn.no_state": "尚无可用的刷怪状态数据。",
+  "world_inspect.command.spawn.mobcaps.header": "=== 刷怪上限（%s，%s 个区块）===",
+  "world_inspect.command.spawn.mobcaps.entry": "  %s：%s / %s",
+  "world_inspect.command.spawn.list.header": "=== %s 处可生成生物 ===",
+  "world_inspect.command.spawn.list.entry": "  %s：%s",
+  "world_inspect.command.spawn.entities.header_all": "实体统计（全部）：%s",
+  "world_inspect.command.spawn.entities.header": "实体统计（%s）：%s",
+  "world_inspect.command.spawn.tracking.started": "已开始刷怪追踪。",
+  "world_inspect.command.spawn.tracking.stopped": "已停止刷怪追踪。",
+  "world_inspect.command.spawn.test.started": "开始执行刷怪测试，持续 %s 刻...",
+  "world_inspect.command.spawn.rates.header": "=== 刷怪速率（%s 刻 / %ss）===",
+  "world_inspect.command.spawn.rates.category": "  %s：%s（%s/时）",
+  "world_inspect.command.spawn.rates.entity": "    %s：%s（%s/时）",
+
+  "world_inspect.command.track.not_mob": "%s 不是具有 AI 目标的生物。",
+  "world_inspect.command.track.none": "无",
+  "world_inspect.command.track.path_info": "目标=[%s], 节点=%s/%s, 可达=%s",
+  "world_inspect.command.track.header": "=== 生物 AI 追踪：%s ===",
+  "world_inspect.command.track.goals": "当前运行目标：%s",
+  "world_inspect.command.track.target_path": "攻击目标：%s | 寻路路径：%s"
 }

@@ -1,6 +1,7 @@
 package dev.anvilcraft.rg.worldinspect.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import dev.anvilcraft.rg.api.server.TranslationUtil;
 import dev.anvilcraft.rg.worldinspect.WorldInspectServerRules;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -29,7 +30,7 @@ public final class TrackCommand {
                 .executes(ctx -> {
                     Entity entity = EntityArgument.getEntity(ctx, "entity");
                     if (!(entity instanceof Mob mob)) {
-                        ctx.getSource().sendSuccess(() -> Component.literal(entity.getName().getString() + " is not a Mob with AI goals.")
+                        ctx.getSource().sendSuccess(() -> TranslationUtil.trans("world_inspect.command.track.not_mob", entity.getName().getString())
                             .withStyle(ChatFormatting.YELLOW), false);
                         return 0;
                     }
@@ -37,18 +38,26 @@ public final class TrackCommand {
                         .filter(WrappedGoal::isRunning)
                         .map(g -> g.getGoal().getClass().getSimpleName() + "(p=" + g.getPriority() + ")")
                         .collect(Collectors.joining(", "));
-                    String targetName = mob.getTarget() != null ? mob.getTarget().getName().getString() : "None";
+                    Component none = TranslationUtil.trans("world_inspect.command.track.none");
+                    Component targetName = mob.getTarget() != null ? Component.literal(mob.getTarget().getName().getString()) : none;
                     Path path = mob.getNavigation().getPath();
-                    String pathInfo = path != null
-                        ? String.format("target=[%s], nodes=%d/%d, canReach=%s",
-                            path.getTarget().toShortString(), path.getNextNodeIndex(), path.getNodeCount(), path.canReach())
-                        : "None";
+                    Component pathInfo = path != null
+                        ? TranslationUtil.trans(
+                            "world_inspect.command.track.path_info",
+                            path.getTarget().toShortString(),
+                            String.valueOf(path.getNextNodeIndex()),
+                            String.valueOf(path.getNodeCount()),
+                            String.valueOf(path.canReach())
+                        )
+                        : none;
 
-                    ctx.getSource().sendSuccess(() -> Component.literal("=== MobAI Track: " + mob.getName().getString() + " ===")
+                    ctx.getSource().sendSuccess(() -> TranslationUtil.trans("world_inspect.command.track.header", mob.getName().getString())
                         .withStyle(ChatFormatting.GOLD), false);
-                    ctx.getSource().sendSuccess(() -> Component.literal("Running Goals: " + (runningGoals.isEmpty() ? "None" : runningGoals))
-                        .withStyle(ChatFormatting.AQUA), false);
-                    ctx.getSource().sendSuccess(() -> Component.literal("Target: " + targetName + " | Path: " + pathInfo)
+                    ctx.getSource().sendSuccess(() -> TranslationUtil.trans(
+                        "world_inspect.command.track.goals",
+                        runningGoals.isEmpty() ? none : Component.literal(runningGoals)
+                    ).withStyle(ChatFormatting.AQUA), false);
+                    ctx.getSource().sendSuccess(() -> TranslationUtil.trans("world_inspect.command.track.target_path", targetName, pathInfo)
                         .withStyle(ChatFormatting.GREEN), false);
                     return 1;
                 })));

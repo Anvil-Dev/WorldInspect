@@ -18,5 +18,67 @@
   "world_inspect.rolling_gate.rule.command_track": "/track Command",
   "world_inspect.rolling_gate.rule.command_track.desc": "Enables MobAI goal and navigation path inspection",
   "world_inspect.rolling_gate.rule.carpets": "Carpets Block Inspector",
-  "world_inspect.rolling_gate.rule.carpets.desc": "Right-clicking a block with a wool carpet prints /info block summary"
+  "world_inspect.rolling_gate.rule.carpets.desc": "Right-clicking a block with a wool carpet prints /info block summary",
+
+  "world_inspect.command.distance.origin_set": "Origin set to (%s, %s, %s)",
+  "world_inspect.command.distance.header": "Distance (%s, %s, %s) -> (%s, %s, %s):",
+  "world_inspect.command.distance.values": "  Spherical: %s | Cylindrical: %s | Manhattan: %s",
+  "world_inspect.command.distance.tp_target": "  [TP to Target]",
+
+  "world_inspect.command.draw.cap_exceeded": "Shape exceeds maximum block cap (%s > %s). Reduce radius.",
+  "world_inspect.command.draw.success": "Drew %s (r=%s): %s blocks placed.",
+
+  "world_inspect.command.info.block.header": "=== Block Info [%s] ===",
+  "world_inspect.command.info.block.id": "Block: %s",
+  "world_inspect.command.info.block.properties": "Properties: %s",
+  "world_inspect.command.info.block.light_power": "Light: block=%s, sky=%s | Redstone Power: %s",
+  "world_inspect.command.info.block.stats": "Hardness: %s | Blast Resistance: %s | Biome: %s",
+  "world_inspect.command.info.block.nbt": "BlockEntity NBT: %s",
+  "world_inspect.command.info.entity.header": "=== Entity Info: %s ===",
+  "world_inspect.command.info.entity.type": "Type: %s | UUID: %s",
+  "world_inspect.command.info.entity.pos_motion": "Pos: (%s, %s, %s) | Motion: (%s, %s, %s)",
+  "world_inspect.command.info.entity.state": "Yaw: %s, Pitch: %s | OnGround: %s | Age: %st",
+  "world_inspect.command.info.entity.health": "Health: %s / %s | Armor: %s",
+  "world_inspect.command.info.entity.effects": "Effects: %s",
+
+  "world_inspect.command.manipulate.block": "Triggered neighbor + light + sync update at [%s]",
+  "world_inspect.command.manipulate.chunk": "Scheduled light/chunk update for chunk %s",
+  "world_inspect.command.manipulate.entity": "Marked %s entity(ies) for position/velocity sync.",
+
+  "world_inspect.command.perimeterinfo.header": "=== Perimeter Info (r=%s around %s) ===",
+  "world_inspect.command.perimeterinfo.summary": "Spawnable spots: %s",
+  "world_inspect.command.perimeterinfo.summary_with_y": "Spawnable spots: %s | Highest Y: %s",
+  "world_inspect.command.perimeterinfo.sample": "  Sample: [%s]",
+
+  "world_inspect.command.raid.player_only": "Only players can toggle raid tracking.",
+  "world_inspect.command.raid.tracking_on": "Raid tracking: ON",
+  "world_inspect.command.raid.tracking_off": "Raid tracking: OFF",
+  "world_inspect.command.raid.none": "No active raids found nearby.",
+  "world_inspect.command.raid.entry": "Raid @ [%s] | Active=%s | Wave=%s/%s | Raiders=%s | BadOmen=%s",
+
+  "world_inspect.command.raycast.miss_block": "Raycast missed (no block within %sm).",
+  "world_inspect.command.raycast.hit_block": "Hit Block: %s at [%s] face=%s (dist=%s)",
+  "world_inspect.command.raycast.miss_entity": "Raycast missed (no entity within %sm).",
+  "world_inspect.command.raycast.hit_entity": "Hit Entity: %s (%s) at (%s, %s, %s) dist=%s",
+
+  "world_inspect.command.spawn.no_state": "No spawn state available yet.",
+  "world_inspect.command.spawn.mobcaps.header": "=== Mobcaps (%s, %s chunks) ===",
+  "world_inspect.command.spawn.mobcaps.entry": "  %s: %s / %s",
+  "world_inspect.command.spawn.list.header": "=== Spawnable Mobs at %s ===",
+  "world_inspect.command.spawn.list.entry": "  %s: %s",
+  "world_inspect.command.spawn.entities.header_all": "Entities (all): %s",
+  "world_inspect.command.spawn.entities.header": "Entities (%s): %s",
+  "world_inspect.command.spawn.tracking.started": "Started spawn tracking.",
+  "world_inspect.command.spawn.tracking.stopped": "Stopped spawn tracking.",
+  "world_inspect.command.spawn.test.started": "Running spawn test for %s ticks...",
+  "world_inspect.command.spawn.rates.header": "=== Spawn Rates (%s ticks / %ss) ===",
+  "world_inspect.command.spawn.rates.category": "  %s: %s (%s/h)",
+  "world_inspect.command.spawn.rates.entity": "    %s: %s (%s/h)",
+
+  "world_inspect.command.track.not_mob": "%s is not a Mob with AI goals.",
+  "world_inspect.command.track.none": "None",
+  "world_inspect.command.track.path_info": "target=[%s], nodes=%s/%s, canReach=%s",
+  "world_inspect.command.track.header": "=== MobAI Track: %s ===",
+  "world_inspect.command.track.goals": "Running Goals: %s",
+  "world_inspect.command.track.target_path": "Target: %s | Path: %s"
 }

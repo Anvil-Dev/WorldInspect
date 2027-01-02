@@ -1,6 +1,7 @@
 package dev.anvilcraft.rg.worldinspect.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import dev.anvilcraft.rg.api.server.TranslationUtil;
 import dev.anvilcraft.rg.worldinspect.WorldInspectServerRules;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
@@ -10,7 +11,6 @@ import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.blocks.BlockStateArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
@@ -40,14 +40,19 @@ public final class DrawCommand {
                                 BlockState state = BlockStateArgument.getBlock(ctx, "block").getState();
                                 int matched = countShapeBlocks(src.getLevel(), shape, center, r);
                                 if (matched > MAX_BLOCKS) {
-                                    src.sendFailure(Component.literal(
-                                        "Shape exceeds maximum block cap (" + matched + " > " + MAX_BLOCKS + "). Reduce radius."
+                                    src.sendFailure(TranslationUtil.trans(
+                                        "world_inspect.command.draw.cap_exceeded",
+                                        String.valueOf(matched),
+                                        String.valueOf(MAX_BLOCKS)
                                     ));
                                     return 0;
                                 }
                                 int placed = drawShape(src.getLevel(), shape, center, r, state);
-                                src.sendSuccess(() -> Component.literal(
-                                    "Drew " + shape + " (r=" + r + "): " + placed + " blocks placed."
+                                src.sendSuccess(() -> TranslationUtil.trans(
+                                    "world_inspect.command.draw.success",
+                                    shape,
+                                    String.valueOf(r),
+                                    String.valueOf(placed)
                                 ).withStyle(ChatFormatting.GREEN), true);
                                 return placed;
                             })))));

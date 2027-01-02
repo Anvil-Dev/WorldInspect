@@ -1,6 +1,7 @@
 package dev.anvilcraft.rg.worldinspect.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import dev.anvilcraft.rg.api.server.TranslationUtil;
 import dev.anvilcraft.rg.worldinspect.WorldInspectServerRules;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -8,7 +9,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
@@ -84,11 +84,17 @@ public final class PerimeterInfoCommand {
 
         final int total = spawnableCount;
         final int high = highestY;
-        src.sendSuccess(() -> Component.literal("=== Perimeter Info (r=" + radius + " around " + center.toShortString() + ") ===").withStyle(ChatFormatting.GOLD), false);
-        src.sendSuccess(() -> Component.literal("Spawnable spots: " + total + (total > 0 ? " | Highest Y: " + high : ""))
+        src.sendSuccess(() -> TranslationUtil.trans(
+            "world_inspect.command.perimeterinfo.header",
+            String.valueOf(radius),
+            center.toShortString()
+        ).withStyle(ChatFormatting.GOLD), false);
+        src.sendSuccess(() -> (total > 0
+            ? TranslationUtil.trans("world_inspect.command.perimeterinfo.summary_with_y", String.valueOf(total), String.valueOf(high))
+            : TranslationUtil.trans("world_inspect.command.perimeterinfo.summary", String.valueOf(total)))
             .withStyle(total == 0 ? ChatFormatting.GREEN : ChatFormatting.RED), false);
         for (BlockPos s : samples) {
-            src.sendSuccess(() -> Component.literal("  Sample: [" + s.toShortString() + "]").withStyle(ChatFormatting.GRAY), false);
+            src.sendSuccess(() -> TranslationUtil.trans("world_inspect.command.perimeterinfo.sample", s.toShortString()).withStyle(ChatFormatting.GRAY), false);
         }
         return total;
     }

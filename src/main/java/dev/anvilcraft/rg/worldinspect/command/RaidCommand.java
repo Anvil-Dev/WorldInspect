@@ -1,12 +1,12 @@
 package dev.anvilcraft.rg.worldinspect.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import dev.anvilcraft.rg.api.server.TranslationUtil;
 import dev.anvilcraft.rg.worldinspect.WorldInspectServerRules;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,7 +40,7 @@ public final class RaidCommand {
                     CommandSourceStack src = ctx.getSource();
                     ServerPlayer player = src.getPlayer();
                     if (player == null) {
-                        src.sendFailure(Component.literal("Only players can toggle raid tracking."));
+                        src.sendFailure(TranslationUtil.trans("world_inspect.command.raid.player_only"));
                         return 0;
                     }
                     UUID id = player.getUUID();
@@ -48,8 +48,9 @@ public final class RaidCommand {
                     if (!enabled) {
                         SUBSCRIBERS.remove(id);
                     }
-                    src.sendSuccess(() -> Component.literal("Raid tracking: " + (enabled ? "ON" : "OFF"))
-                        .withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.YELLOW), false);
+                    src.sendSuccess(() -> TranslationUtil.trans(
+                        enabled ? "world_inspect.command.raid.tracking_on" : "world_inspect.command.raid.tracking_off"
+                    ).withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.YELLOW), false);
                     return 1;
                 })));
     }
@@ -85,19 +86,19 @@ public final class RaidCommand {
             raid = level.getRaids().getNearbyRaid(pos, 16384);
         }
         if (raid == null) {
-            src.sendSuccess(() -> Component.literal("No active raids found nearby.").withStyle(ChatFormatting.YELLOW), false);
+            src.sendSuccess(() -> TranslationUtil.trans("world_inspect.command.raid.none").withStyle(ChatFormatting.YELLOW), false);
             return 0;
         }
         final Raid r = raid;
-        src.sendSuccess(() -> Component.literal(String.format(
-            "Raid @ [%s] | Active=%s | Wave=%d/%d | Raiders=%d | BadOmen=%d",
+        src.sendSuccess(() -> TranslationUtil.trans(
+            "world_inspect.command.raid.entry",
             r.getCenter().toShortString(),
-            r.isActive(),
-            r.getGroupsSpawned(),
-            r.getNumGroups(level.getDifficulty()),
-            r.getTotalRaidersAlive(),
-            r.getRaidOmenLevel()
-        )).withStyle(ChatFormatting.GOLD), false);
+            String.valueOf(r.isActive()),
+            String.valueOf(r.getGroupsSpawned()),
+            String.valueOf(r.getNumGroups(level.getDifficulty())),
+            String.valueOf(r.getTotalRaidersAlive()),
+            String.valueOf(r.getRaidOmenLevel())
+        ).withStyle(ChatFormatting.GOLD), false);
         return 1;
     }
 }

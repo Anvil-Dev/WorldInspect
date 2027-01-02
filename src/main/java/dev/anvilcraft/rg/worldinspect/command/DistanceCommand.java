@@ -1,16 +1,17 @@
 package dev.anvilcraft.rg.worldinspect.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import dev.anvilcraft.rg.api.server.TranslationUtil;
 import dev.anvilcraft.rg.worldinspect.WorldInspectServerRules;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -34,8 +35,11 @@ public final class DistanceCommand {
                         if (ctx.getSource().getEntity() != null) {
                             SAVED_ORIGINS.put(ctx.getSource().getEntity().getUUID(), from);
                         }
-                        ctx.getSource().sendSuccess(() -> Component.literal(
-                            String.format("Origin set to (%.2f, %.2f, %.2f)", from.x, from.y, from.z)
+                        ctx.getSource().sendSuccess(() -> TranslationUtil.trans(
+                            "world_inspect.command.distance.origin_set",
+                            String.format(Locale.ROOT, "%.2f", from.x),
+                            String.format(Locale.ROOT, "%.2f", from.y),
+                            String.format(Locale.ROOT, "%.2f", from.z)
                         ).withStyle(ChatFormatting.GREEN), false);
                         return 1;
                     })
@@ -60,14 +64,24 @@ public final class DistanceCommand {
         double cylindrical = Math.hypot(dx, dz);
         double manhattan = dx + dy + dz;
 
-        src.sendSuccess(() -> Component.literal(String.format(
-            "Distance (%.1f, %.1f, %.1f) -> (%.1f, %.1f, %.1f):", a.x, a.y, a.z, b.x, b.y, b.z
-        )).withStyle(ChatFormatting.GOLD), false);
-        src.sendSuccess(() -> Component.literal(String.format("  Spherical: %.2f | Cylindrical: %.2f | Manhattan: %.2f",
-            spherical, cylindrical, manhattan)).withStyle(ChatFormatting.AQUA), false);
-        src.sendSuccess(() -> Component.literal("  [TP to Target]")
+        src.sendSuccess(() -> TranslationUtil.trans(
+            "world_inspect.command.distance.header",
+            String.format(Locale.ROOT, "%.1f", a.x),
+            String.format(Locale.ROOT, "%.1f", a.y),
+            String.format(Locale.ROOT, "%.1f", a.z),
+            String.format(Locale.ROOT, "%.1f", b.x),
+            String.format(Locale.ROOT, "%.1f", b.y),
+            String.format(Locale.ROOT, "%.1f", b.z)
+        ).withStyle(ChatFormatting.GOLD), false);
+        src.sendSuccess(() -> TranslationUtil.trans(
+            "world_inspect.command.distance.values",
+            String.format(Locale.ROOT, "%.2f", spherical),
+            String.format(Locale.ROOT, "%.2f", cylindrical),
+            String.format(Locale.ROOT, "%.2f", manhattan)
+        ).withStyle(ChatFormatting.AQUA), false);
+        src.sendSuccess(() -> TranslationUtil.trans("world_inspect.command.distance.tp_target")
             .withStyle(style -> style.withColor(ChatFormatting.GREEN)
-                .withClickEvent(new ClickEvent.RunCommand(String.format("/tp @s %.2f %.2f %.2f", b.x, b.y, b.z)))), false);
+                .withClickEvent(new ClickEvent.RunCommand(String.format(Locale.ROOT, "/tp @s %.2f %.2f %.2f", b.x, b.y, b.z)))), false);
         return 1;
     }
 }

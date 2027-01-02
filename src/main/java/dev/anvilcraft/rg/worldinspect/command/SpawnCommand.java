@@ -1,6 +1,7 @@
 package dev.anvilcraft.rg.worldinspect.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import dev.anvilcraft.rg.api.server.TranslationUtil;
 import dev.anvilcraft.rg.worldinspect.WorldInspectServerRules;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -28,6 +29,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -113,18 +115,25 @@ public final class SpawnCommand {
     private static int printMobcaps(CommandSourceStack src, ServerLevel level) {
         NaturalSpawner.SpawnState state = level.getChunkSource().getLastSpawnState();
         if (state == null) {
-            src.sendSuccess(() -> Component.literal("No spawn state available yet.").withStyle(ChatFormatting.YELLOW), false);
+            src.sendSuccess(() -> TranslationUtil.trans("world_inspect.command.spawn.no_state").withStyle(ChatFormatting.YELLOW), false);
             return 0;
         }
         int chunks = state.getSpawnableChunkCount();
-        src.sendSuccess(() -> Component.literal("=== Mobcaps (" + level.dimension().identifier() + ", " + chunks + " chunks) ===")
-            .withStyle(ChatFormatting.GOLD), false);
+        src.sendSuccess(() -> TranslationUtil.trans(
+            "world_inspect.command.spawn.mobcaps.header",
+            level.dimension().identifier().toString(),
+            String.valueOf(chunks)
+        ).withStyle(ChatFormatting.GOLD), false);
         for (MobCategory cat : MobCategory.values()) {
             if (cat == MobCategory.MISC) continue;
             int count = state.getMobCategoryCounts().getInt(cat);
             int cap = cat.getMaxInstancesPerChunk() * chunks / 289;
-            src.sendSuccess(() -> Component.literal(String.format("  %-22s: %d / %d", cat.getName(), count, cap))
-                .withStyle(count >= cap ? ChatFormatting.RED : ChatFormatting.GREEN), false);
+            src.sendSuccess(() -> TranslationUtil.trans(
+                "world_inspect.command.spawn.mobcaps.entry",
+                cat.getName(),
+                String.valueOf(count),
+                String.valueOf(cap)
+            ).withStyle(count >= cap ? ChatFormatting.RED : ChatFormatting.GREEN), false);
         }
         return 1;
     }
@@ -132,11 +141,11 @@ public final class SpawnCommand {
     private static int printSpawnList(CommandSourceStack src, BlockPos pos) {
         ServerLevel level = src.getLevel();
         var generator = level.getChunkSource().getGenerator();
-        src.sendSuccess(() -> Component.literal("=== Spawnable Mobs at " + pos.toShortString() + " ===").withStyle(ChatFormatting.GOLD), false);
+        src.sendSuccess(() -> TranslationUtil.trans("world_inspect.command.spawn.list.header", pos.toShortString()).withStyle(ChatFormatting.GOLD), false);
         for (MobCategory cat : MobCategory.values()) {
             var mobs = generator.getMobsAt(level, level.structureManager(), cat, pos);
             if (mobs.isEmpty()) continue;
-            StringBuilder sb = new StringBuilder("  ").append(cat.getName()).append(": ");
+            StringBuilder sb = new StringBuilder();
             boolean first = true;
             for (var weighted : mobs.unwrap()) {
                 if (!first) sb.append(", ");
@@ -144,7 +153,7 @@ public final class SpawnCommand {
                 sb.append(BuiltInRegistries.ENTITY_TYPE.getKey(weighted.value().type()).getPath())
                     .append("(w=").append(weighted.weight()).append(")");
             }
-            src.sendSuccess(() -> Component.literal(sb.toString()).withStyle(ChatFormatting.WHITE), false);
+            src.sendSuccess(() -> TranslationUtil.trans("world_inspect.command.spawn.list.entry", cat.getName(), sb.toString()).withStyle(ChatFormatting.WHITE), false);
         }
         return 1;
     }
@@ -161,7 +170,9 @@ public final class SpawnCommand {
             total++;
         }
         final int totalFinal = total;
-        src.sendSuccess(() -> Component.literal("Entities (" + (categoryFilter == null ? "all" : categoryFilter) + "): " + totalFinal)
+        src.sendSuccess(() -> (categoryFilter == null
+            ? TranslationUtil.trans("world_inspect.command.spawn.entities.header_all", String.valueOf(totalFinal))
+            : TranslationUtil.trans("world_inspect.command.spawn.entities.header", categoryFilter, String.valueOf(totalFinal)))
             .withStyle(ChatFormatting.GOLD), false);
         counts.entrySet().stream()
             .sorted(Map.Entry.<String, Integer>comparingByValue(Comparator.reverseOrder()))
@@ -175,14 +186,14 @@ public final class SpawnCommand {
         trackingStartTick = src.getServer().getTickCount();
         spawnedByCategory.clear();
         spawnedByType.clear();
-        src.sendSuccess(() -> Component.literal("Started spawn tracking.").withStyle(ChatFormatting.GREEN), false);
+        src.sendSuccess(() -> TranslationUtil.trans("world_inspect.command.spawn.tracking.started").withStyle(ChatFormatting.GREEN), false);
         return 1;
     }
 
     private static int stopTracking(CommandSourceStack src) {
         printRates(src);
         tracking = false;
-        src.sendSuccess(() -> Component.literal("Stopped spawn tracking.").withStyle(ChatFormatting.YELLOW), false);
+        src.sendSuccess(() -> TranslationUtil.trans("world_inspect.command.spawn.tracking.stopped").withStyle(ChatFormatting.YELLOW), false);
         return 1;
     }
 
@@ -190,7 +201,7 @@ public final class SpawnCommand {
         startTracking(src);
         testTicksRemaining = ticks;
         testRequester = src;
-        src.sendSuccess(() -> Component.literal("Running spawn test for " + ticks + " ticks...").withStyle(ChatFormatting.AQUA), false);
+        src.sendSuccess(() -> TranslationUtil.trans("world_inspect.command.spawn.test.started", String.valueOf(ticks)).withStyle(ChatFormatting.AQUA), false);
         return 1;
     }
 
@@ -198,20 +209,31 @@ public final class SpawnCommand {
         MinecraftServer server = src.getServer();
         long elapsedTicks = Math.max(1L, server.getTickCount() - trackingStartTick);
         double hours = elapsedTicks / 72000.0;
-        src.sendSuccess(() -> Component.literal(String.format("=== Spawn Rates (%d ticks / %.2fs) ===", elapsedTicks, elapsedTicks / 20.0))
-            .withStyle(ChatFormatting.GOLD), false);
+        src.sendSuccess(() -> TranslationUtil.trans(
+            "world_inspect.command.spawn.rates.header",
+            String.valueOf(elapsedTicks),
+            String.format(Locale.ROOT, "%.2f", elapsedTicks / 20.0)
+        ).withStyle(ChatFormatting.GOLD), false);
         for (Map.Entry<MobCategory, Integer> e : spawnedByCategory.entrySet()) {
             double perHour = e.getValue() / Math.max(1e-6, hours);
-            src.sendSuccess(() -> Component.literal(String.format("  %-18s: %d (%.0f/h)", e.getKey().getName(), e.getValue(), perHour))
-                .withStyle(ChatFormatting.GREEN), false);
+            src.sendSuccess(() -> TranslationUtil.trans(
+                "world_inspect.command.spawn.rates.category",
+                e.getKey().getName(),
+                String.valueOf(e.getValue()),
+                String.format(Locale.ROOT, "%.0f", perHour)
+            ).withStyle(ChatFormatting.GREEN), false);
         }
         spawnedByType.entrySet().stream()
             .sorted(Map.Entry.<String, Integer>comparingByValue(Comparator.reverseOrder()))
             .limit(10)
             .forEach(e -> {
                 double perHour = e.getValue() / Math.max(1e-6, hours);
-                src.sendSuccess(() -> Component.literal(String.format("    %s: %d (%.0f/h)", e.getKey(), e.getValue(), perHour))
-                    .withStyle(ChatFormatting.GRAY), false);
+                src.sendSuccess(() -> TranslationUtil.trans(
+                    "world_inspect.command.spawn.rates.entity",
+                    e.getKey(),
+                    String.valueOf(e.getValue()),
+                    String.format(Locale.ROOT, "%.0f", perHour)
+                ).withStyle(ChatFormatting.GRAY), false);
             });
         return 1;
     }
